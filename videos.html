@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>JHSF | Aviation Show — Demais Vídeos</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body data-page="videos">
+    <div class="stage stage--videos">
+        <!-- Logo JHSF + hairline -->
+        <header class="header fade-in">
+            <img class="logo logo--header"
+                 src="assets/brands/JHSF.png"
+                 alt="JHSF">
+            <div class="rule rule--plain" aria-hidden="true"></div>
+        </header>
+
+        <!-- Grade 4×2 de marcas -->
+        <main class="content fade-in delay-1">
+            <div class="brand-grid" id="brand-grid"></div>
+        </main>
+
+        <!-- Régua com VOLTAR à direita -->
+        <footer class="rule rule--right fade-in delay-2">
+            <span class="rule__seg"></span>
+            <button class="btn btn--compact" id="btn-voltar" type="button">
+                VOLTAR
+            </button>
+        </footer>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/resolume-api.js"></script>
+    <script src="js/navigation.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('[App] Tela: Demais Vídeos');
+
+            initializeResolumeAPI(CONFIG);
+            const nav = initializeNavigation(CONFIG);
+
+            // Renderiza as 8 células de marca a partir do CONFIG
+            const grid = document.getElementById('brand-grid');
+            Object.entries(CONFIG.brands).forEach(([key, brand]) => {
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.className = 'brand-cell';
+                cell.dataset.brand = key;
+                cell.setAttribute('aria-label', brand.name);
+
+                cell.innerHTML = `
+                    <img class="brand-cell__logo"
+                         src="${brand.logo}"
+                         alt="${brand.name}"
+                         onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'brand-cell__label',textContent:'${brand.name}'}))">
+                `;
+
+                cell.addEventListener('click', async () => {
+                    cell.classList.add('is-active');
+                    await nav.triggerBrand(key);
+                    setTimeout(() => cell.classList.remove('is-active'), 600);
+                });
+
+                grid.appendChild(cell);
+            });
+
+            document.querySelectorAll('button').forEach(btn => nav.addTouchEffect(btn));
+
+            document.getElementById('btn-voltar').addEventListener('click', function () {
+                nav.navigateTo('index.html');
+            });
+
+            getResolumeAPI().checkConnection().then(connected => {
+                if (!connected) {
+                    console.warn('[App] Sem conexão com Resolume Arena');
+                    nav.showError(CONFIG.messages.connectionError);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

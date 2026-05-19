@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>JHSF | Aviation Show</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body data-page="home">
+    <div class="stage">
+        <!-- Espaço superior — empurra o título para o centro -->
+        <div></div>
+
+        <!-- Logo JHSF centralizado -->
+        <main class="content content--center fade-in">
+            <img class="logo logo--display"
+                 src="assets/brands/JHSF.png"
+                 alt="JHSF">
+        </main>
+
+        <!-- Régua + dois botões no rodapé -->
+        <footer class="rule rule--split fade-in delay-1">
+            <span class="rule__seg rule__seg--left"></span>
+            <button class="btn" id="btn-iniciar-video" type="button">
+                INICIAR VÍDEO
+            </button>
+            <span class="rule__seg rule__seg--mid"></span>
+            <button class="btn" id="btn-demais-videos" type="button">
+                DEMAIS VÍDEOS
+            </button>
+            <span class="rule__seg rule__seg--right"></span>
+        </footer>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/resolume-api.js"></script>
+    <script src="js/navigation.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('[App] Iniciando JHSF Aviation Show...');
+
+            initializeResolumeAPI(CONFIG);
+            const nav = initializeNavigation(CONFIG);
+
+            document.querySelectorAll('button').forEach(btn => nav.addTouchEffect(btn));
+
+            document.getElementById('btn-iniciar-video').addEventListener('click', async function () {
+                this.classList.add('is-active');
+                await nav.triggerVideoPrincipal();
+                this.classList.remove('is-active');
+            });
+
+            document.getElementById('btn-demais-videos').addEventListener('click', function () {
+                nav.navigateTo('videos.html');
+            });
+
+            getResolumeAPI().checkConnection().then(connected => {
+                if (connected) {
+                    console.log('[App] Conectado ao Resolume Arena');
+                } else {
+                    console.warn('[App] Sem conexão com Resolume Arena');
+                    nav.showError(CONFIG.messages.connectionError);
+                }
+            });
+
+            // Standby automático ao carregar a home
+            console.log('[App] Disparando standby...');
+            nav.triggerStandby().catch(err => {
+                console.error('[App] Erro no standby automático:', err);
+            });
+        });
+    </script>
+</body>
+</html>
